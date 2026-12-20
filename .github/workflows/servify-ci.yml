@@ -1,0 +1,47 @@
+name: Servify CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'customer_flow_app/**'
+      - '.github/workflows/servify-ci.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'customer_flow_app/**'
+      - '.github/workflows/servify-ci.yml'
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: customer_flow_app
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Run tests
+        run: flutter test
+
+      - name: Build development APK
+        run: flutter build apk --debug --flavor dev -t lib/app/launcher/main_dev.dart
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: servify-dev-apk
+          path: customer_flow_app/build/app/outputs/flutter-apk/*.apk
